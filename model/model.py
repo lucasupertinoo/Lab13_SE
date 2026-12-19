@@ -50,4 +50,30 @@ class Model:
         :return: una tupla (cammino, costo), dove cammino è una lista di Gene.
                  Se non si può percorrere alcun arco, ([gene_sorgente], 0).
         """
-        # TODO
+
+        if gene_sorgente not in self._grafo:
+            return [gene_sorgente], 0
+
+        best_path = [gene_sorgente]
+        best_peso = -1
+
+        def ricorsione(parziale,peso_corrente):
+            nonlocal best_path, best_peso
+
+            if peso_corrente > best_peso:
+                best_peso = peso_corrente
+                best_path = list(parziale)
+
+            ultimo = parziale[-1]
+
+            for vicino in self._grafo.neighbors(ultimo):
+                if vicino in parziale:  # Controllo che non ci siano geni ripetuti
+                    continue
+                peso_arco = self._grafo[ultimo][vicino].get("correlazione")
+                if peso_arco is not None and peso_arco > soglia:    # Controllo che non sia sotto la soglia
+                   parziale.append(vicino)
+                   ricorsione(parziale, peso_corrente + peso_arco)
+                   parziale.pop()
+
+        ricorsione([gene_sorgente], 0)
+        return best_path, best_peso
